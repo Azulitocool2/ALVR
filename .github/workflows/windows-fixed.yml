@@ -23,10 +23,6 @@ jobs:
 
       - name: Build streamer
         run: |
-          cargo build
-          mkdir -p target/debug/debug
-          cp -a target/debug/*.dll target/debug/debug/
-          cp -a target/debug/*.exe target/debug/debug/
           cargo xtask build-streamer --platform windows --ci
 
       - name: Verify package
