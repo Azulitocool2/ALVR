@@ -1,0 +1,42 @@
+name: ALVR Windows Fixed
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+
+      - uses: crazy-max/ghaction-chocolatey@v4
+        with:
+          args: install zip unzip pkgconfiglite
+
+      - name: Prepare dependencies
+        run: cargo xtask prepare-deps --platform windows
+
+      - name: Build streamer
+        run: |
+          cargo build
+          mkdir -p target/debug/debug
+          cp -a target/debug/*.dll target/debug/debug/
+          cp -a target/debug/*.exe target/debug/debug/
+          cargo xtask build-streamer --platform windows --ci
+
+      - name: Verify package
+        run: |
+          test -s build/alvr_streamer_windows/bin/win64/driver_alvr_server.dll
+          ls -lhR build/alvr_streamer_windows
+
+      - name: Upload portable streamer
+        uses: actions/upload-artifact@v7
+        with:
+          name: ALVR-Windows-Portable
+          path: build/alvr_streamer_windows/
+          if-no-files-found: error
